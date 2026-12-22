@@ -1,4 +1,5 @@
 ---
+import Arrow from './Arrow.astro';
 import { common, homeContent, type Locale } from '../content/home';
 
 interface Props {
@@ -8,90 +9,105 @@ interface Props {
 const { locale } = Astro.props;
 const content = homeContent[locale];
 const fallbackYear = new Date().getFullYear();
-const legalNoticePath =
-  locale === 'de' ? '/docs/impressum.html' : '/docs/legal-notice.html';
-const privacyPolicyPath =
-  locale === 'de' ? '/docs/dsgvo.html' : '/docs/privacy-policy.html';
+const legalNoticePath = locale === 'de' ? '/docs/impressum.html' : '/docs/legal-notice.html';
+const privacyPolicyPath = locale === 'de' ? '/docs/dsgvo.html' : '/docs/privacy-policy.html';
 ---
 
-<footer class="border-t border-ink/10 bg-cream text-ink">
-  <div
-    class="page-shell grid gap-10 py-14 lg:grid-cols-[1fr_auto] lg:items-end"
-  >
-    <div>
-      <p class="font-heading text-2xl tracking-[-0.04em]">
-        &copy; Bastian Jakobi{' '}
-        <time datetime={String(fallbackYear)} data-current-year>{fallbackYear}</time>.
-      </p>
-      <div class="mt-6 flex gap-3">
-        <a
-          href={common.github}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="footer-icon"
-        >
-          <img
-            class="theme-icon"
-            src="/icons/github-dark.svg"
-            width="22"
-            height="22"
-            alt={content.githubLabel}
-          />
-        </a>
-        <a
-          href={common.linkedin}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="footer-icon"
-        >
-          <img
-            class="theme-icon"
-            src="/icons/linkedin-dark.svg"
-            width="20"
-            height="23"
-            alt={content.linkedinLabel}
-          />
-        </a>
-        <a href={content.emailHref} class="footer-icon">
-          <img
-            class="theme-icon"
-            src="/icons/mail.svg"
-            width="22"
-            height="22"
-            alt={content.emailLabel}
-          />
-        </a>
-      </div>
+<footer id="contact">
+  <div class="shell">
+    <div class="contact-label mono">
+      {locale === 'de' ? 'Kontakt' : 'Contact'}{' '}
+      <a href="#start">
+        {locale === 'de' ? 'Nach oben' : 'Back to top'} <Arrow direction="up" />
+      </a>
     </div>
-    <nav
-      aria-label={content.legalLabel}
-      class="flex flex-wrap gap-x-6 gap-y-3 text-sm text-ink/65"
-    >
-      <a
-        href={legalNoticePath}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="underline decoration-ink/25 underline-offset-4 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue"
-      >
-        {content.legalNotice}
+    <a class="email" href={content.emailHref}>
+      hello@
+      <wbr />
+      bastianjakobi.com <Arrow />
+    </a>
+    <div class="links">
+      <a href={common.github}>
+        GitHub <Arrow />
       </a>
-      <a
-        href={privacyPolicyPath}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="underline decoration-ink/25 underline-offset-4 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue"
-      >
-        {content.privacyPolicy}
+      <a href={common.linkedin}>
+        LinkedIn <Arrow />
       </a>
-    </nav>
+      <a href={content.resumeHref}>
+        {content.resumeLabel} <Arrow />
+      </a>
+    </div>
+    <div class="imprint">
+      <p>
+        &copy; {fallbackYear} {common.name}
+      </p>
+      <nav aria-label={content.legalLabel}>
+        <a href={legalNoticePath}>{content.legalNotice}</a>
+        <a href={privacyPolicyPath}>{content.privacyPolicy}</a>
+      </nav>
+    </div>
   </div>
 </footer>
-
-<script is:inline>
-  const currentYear = String(new Date().getFullYear());
-
-  document.querySelectorAll('[data-current-year]').forEach((year) => {
-    year.textContent = currentYear;
-    year.setAttribute('datetime', currentYear);
-  });
-</script>
+<style>
+  footer {
+    background: var(--orange);
+    color: #161613;
+    padding-block: 36px 30px;
+  }
+  footer a:hover {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.14em;
+  }
+  footer a:focus-visible {
+    outline-color: currentColor;
+  }
+  footer .links :global(svg) {
+    color: inherit;
+  }
+  .contact-label,
+  .imprint,
+  nav,
+  .contact-label a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .email {
+    display: block;
+    font-size: min(6.7vw, 114px);
+    letter-spacing: -0.075em;
+    font-weight: 550;
+    line-height: 1;
+    margin-top: clamp(50px, 5vw, 110px);
+  }
+  .email :global(svg) {
+    display: inline;
+    width: 0.8em;
+    vertical-align: bottom;
+  }
+  .imprint {
+    border-top: 1px solid;
+    margin-top: clamp(55px, 7vw, 120px);
+    padding-top: 24px;
+    font-size: 0.94rem;
+    font-weight: 500;
+    flex-wrap: wrap;
+  }
+  nav {
+    gap: 28px;
+  }
+  @media (max-width: 740px) {
+    .email {
+      font-size: 9.1vw;
+    }
+    .links {
+      gap: 18px;
+      margin-top: 26px;
+    }
+    nav {
+      gap: 16px;
+    }
+  }
+</style>
