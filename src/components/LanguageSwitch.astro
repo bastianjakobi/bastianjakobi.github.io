@@ -1,0 +1,32 @@
+---
+import { homeContent, type Locale } from '../content/home';
+
+interface Props {
+  locale: Locale;
+  paths: Record<Locale, string>;
+}
+
+const { locale, paths } = Astro.props;
+const locales: Locale[] = ['en', 'de'];
+---
+
+<div role="group" aria-label={homeContent[locale].languageLabel} class="flex gap-1 font-semibold">
+  {
+    locales.map((option) =>
+      option === locale ? (
+        <span aria-current="page" class="grid h-11 min-w-9 place-items-center underline decoration-4 underline-offset-4">
+          {option.toUpperCase()}
+        </span>
+      ) : (
+        <a
+          href={paths[option]}
+          hreflang={option}
+          lang={option}
+          class="grid h-11 min-w-9 place-items-center hover:underline hover:decoration-2 hover:underline-offset-4"
+        >
+          {option.toUpperCase()}
+        </a>
+      ),
+    )
+  }
+</div>

@@ -1,0 +1,25 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Entry from './Entry.astro';
+import type { Locale } from '../content/home';
+import { formatDate, getBlogPostPath } from '../lib/content';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  locale: Locale;
+  index: number;
+  level: 2 | 3;
+}
+
+const { post, locale, index, level } = Astro.props;
+---
+
+<Entry
+  title={post.data.title}
+  href={getBlogPostPath(post)}
+  meta={formatDate(post.data.pubDate, locale)}
+  hue={index + 2}
+  level={level}
+>
+  <p>{post.data.description}</p>
+</Entry>

@@ -1,0 +1,192 @@
+---
+import { advancesOf, glyphsFor } from '../lib/glyphs';
+import {
+  evenBoundaries,
+  growthLinePaths,
+  labelLetters,
+  ribGeometry,
+  shellSpecs,
+  type Orientation,
+} from '../lib/shell';
+
+interface Rib {
+  label: string;
+  href?: string;
+  external?: boolean;
+  /** Accessible name of a linked rib. */
+  name?: string;
+}
+
+interface Props {
+  id: string;
+  groups: readonly { title?: string; ribs: readonly Rib[] }[];
+}
+
+const { id, groups } = Astro.props;
+const ribs = groups.flatMap((group, hue) => 
+  group.ribs.map((rib) => ({ ...rib, hue: hue + 1, advances: advancesOf(rib.label) })),
+);
+const boundaries = evenBoundaries(ribs.length);
+const linked = ribs.some((rib) => rib.href);
+let nextRib = 0;
+const ranges = groups.map((group) => {
+  const first = nextRib;
+  nextRib += group.ribs.length;
+  return { title: group.title ?? '', first, last: nextRib - 1 };
+});
+// An upright shell for wide screens, one that opens to the right for phones.
+const orientations: Orientation[] = ['up', 'right'];
+const glyphs = glyphsFor([...ribs.map((rib) => rib.label), ...ranges.map((range) => range.title)]);
+const glyphId = (char: string) => `${id}-glyph-${char.codePointAt(0)}`;
+---
+
+<svg class="absolute size-0" aria-hidden="true">
+  <defs>
+    {glyphs.map(({ char, path }) => <path id={glyphId(char)} d={path} />)}
+  </defs>
+</svg>
+{
+  orientations.map((orientation) => {
+    const spec = shellSpecs[orientation];
+
+    return (
+      <svg
+        data-shell
+        data-orientation={orientation}
+        class:list={['shell', `shell-${orientation}`]}
+        viewBox={`0 0 ${spec.width} ${spec.height}`}
+        preserveAspectRatio={orientation === 'up' ? 'xMidYMax meet' : 'xMinYMid meet'}
+        aria-hidden={linked ? undefined : 'true'}
+      >
+        {ribs.map((rib, index) => {
+          const geometry = ribGeometry(spec, rib.advances, boundaries[index]!, boundaries[index + 1]!);
+          const Tag = rib.href ? 'a' : 'g';
+          const attributes = rib.href
+            ? {
+                href: rib.href,
+                'aria-label': rib.name ?? rib.label,
+                ...(rib.external && { target: '_blank', rel: 'noopener noreferrer' }),
+              }
+            : {};
+
+          return (
+            <Tag {...attributes}>
+              <g data-rib data-advances={rib.advances.join(' ')} class="rib" style={`--c: var(--hue-${rib.hue}); --s: var(--shade-${rib.hue})`}>
+                <path class="lit" d={geometry.lit} />
+                <path class="shade" d={geometry.shade} />
+                <g class="word" transform={geometry.word}>
+                  {[...rib.label].map((char, position) => (
+                    <use href={`#${glyphId(char)}`} transform={geometry.letters[position]} />
+                  ))}
+                </g>
+              </g>
+            </Tag>
+          );
+        })}
+        <g class="growth" aria-hidden="true">
+          {growthLinePaths(spec, boundaries).map((path) => (
+            <path data-growth-line d={path} />
+          ))}
+        </g>
+        <path
+          class="ears"
+          aria-hidden="true"
+          transform={`translate(${spec.cx} ${spec.cy}) rotate(${orientation === 'up' ? 0 : 90}) scale(${spec.ears})`}
+          d="M-186 2L-170 -40Q-54 -36 0 -66Q54 -36 170 -40L186 2Z"
+        />
+        {ranges.map(({ title, first, last }) => {
+          const advances = advancesOf(title);
+          const letters = labelLetters(spec, advances, boundaries[first]!, boundaries[last + 1]!);
+
+          return (
+            title && (
+              <g data-group data-advances={advances.join(' ')} data-first={first} data-last={last} class="group-label">
+                {[...title].map((char, position) => (
+                  <use href={`#${glyphId(char)}`} transform={letters[position]} />
+                ))}
+              </g>
+            )
+          );
+        })}
+      </svg>
+    );
+  })
+}
+
+<script>
+  import '../lib/shell-client';
+</script>
+
+<style>
+  .shell {
+    display: block;
+    width: 100%;
+    overflow: visible;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .shell-right {
+    display: none;
+  }
+
+  @media (max-width: 47.99rem) {
+    .shell-up {
+      display: none;
+    }
+
+    .shell-right {
+      display: block;
+    }
+  }
+
+  .rib path {
+    transition: fill 0.25s;
+  }
+
+  .lit {
+    fill: var(--c);
+  }
+
+  .shade {
+    fill: var(--s);
+  }
+
+  .word {
+    fill: var(--rib-ink);
+  }
+
+  .is-active .lit {
+    fill: color-mix(in oklab, var(--c), white 60%);
+  }
+
+  .is-active .shade {
+    fill: color-mix(in oklab, var(--s), white 40%);
+  }
+
+  .growth {
+    fill: none;
+    stroke: var(--rib-shade);
+    stroke-width: 1.5;
+    opacity: 0.2;
+    pointer-events: none;
+  }
+
+  .ears {
+    fill: var(--color-ears);
+  }
+
+  .group-label {
+    fill: var(--color-ink);
+  }
+
+  a {
+    outline: none;
+  }
+
+  a:focus-visible .rib path {
+    stroke: var(--color-ink);
+    stroke-width: 4;
+  }
+</style>

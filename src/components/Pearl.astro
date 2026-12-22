@@ -1,0 +1,100 @@
+---
+interface Props {
+  title: string;
+  titleId?: string;
+  level: 1 | 2;
+  text: string;
+}
+
+const { title, titleId, level, text } = Astro.props;
+const Heading = `h${level}` as 'h1' | 'h2';
+// From the outer layer to the highlight. The centre moves towards the light.
+const layers = [
+  { radius: 100, fill: 'var(--hue-5)' },
+  { radius: 85, fill: 'var(--hue-4)' },
+  { radius: 69, fill: 'var(--hue-3)' },
+  { radius: 53, fill: 'var(--hue-2)' },
+  { radius: 37, fill: 'var(--hue-1)' },
+  { radius: 19, fill: '#fff8ec' },
+];
+---
+
+<div class="growing">
+  <div>
+    <Heading id={titleId} class="page-title">{title}</Heading>
+    <p>{text}</p>
+  </div>
+  <svg viewBox="-101 -101 202 202" aria-hidden="true">
+    <g>
+      {
+        layers.map(({ radius, fill }, index) => (
+          <circle
+            r={radius}
+            cx={-(100 - radius) * 0.34}
+            cy={-(100 - radius) * 0.42}
+            style={`fill: ${fill}; --layer: ${layers.length - 1 - index}`}
+          />
+        ))
+      }
+    </g>
+  </svg>
+</div>
+
+<style>
+  .growing {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 36vw);
+    gap: 2rem;
+    align-items: center;
+  }
+
+  p {
+    margin-top: clamp(2rem, 4vw, 4rem);
+    max-width: 22ch;
+    font-size: clamp(1.6rem, 3vw, 2.9rem);
+    font-weight: 650;
+    font-variation-settings: 'FLAR' 60, 'VOLM' 60;
+    line-height: 1.15;
+  }
+
+  svg {
+    overflow: visible;
+    width: 100%;
+  }
+
+  /* The pearl grows layer by layer as it scrolls into view. */
+  @supports (animation-timeline: view()) {
+    svg {
+      view-timeline: --pearl;
+    }
+
+    circle {
+      transform-origin: -34px -42px;
+      animation: grow linear both;
+      animation-timeline: --pearl;
+      animation-range: entry 0% cover calc(22% + var(--layer) * 5%);
+    }
+
+    @keyframes grow {
+      from {
+        transform: scale(0.12);
+      }
+
+      to {
+        transform: none;
+      }
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    .growing {
+      grid-template-columns: 1fr;
+      gap: 3rem;
+    }
+
+    svg {
+      width: 84%;
+      justify-self: end;
+    }
+  }
+</style>

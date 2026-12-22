@@ -16,6 +16,13 @@ npm run preview
 German URL at `/de/`, preserves the legal document URLs ending in `.html`, emits clean directory URLs
 for the blog and its posts, and generates `sitemap.xml` from the canonical URLs of all built pages.
 
+## The Shell
+
+The site is built around a scallop: *Jakobi*, as in *Jakobsmuschel*. `src/lib/shell.ts` holds the
+geometry. `src/components/Shell.astro` renders it at build time, and `src/lib/shell-client.ts` animates
+it in the browser. The ribs come from `skillGroups` in `src/content/home.ts`, so adding a skill there
+adds a rib. There are five rib colors, one per skill group.
+
 ## Project Markdown
 
 ```md

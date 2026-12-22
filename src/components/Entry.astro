@@ -1,0 +1,65 @@
+---
+interface Props {
+  title: string;
+  href?: string;
+  meta?: string;
+  hue: number;
+  level: 2 | 3;
+  links?: { href: string; label: string }[];
+}
+
+const { title, href, meta, hue, level, links = [] } = Astro.props;
+const Heading = `h${level}` as 'h2' | 'h3';
+---
+
+<article class="entry" style={`--pearl: var(--hue-${(hue % 5) + 1})`}>
+  <span class="pearl" aria-hidden="true"></span>
+  <div>
+    <Heading class="text-[clamp(2rem,5vw,4.5rem)]">
+      {href ? <a href={href}>{title}</a> : title}
+    </Heading>
+    <div class="mt-4 max-w-[60ch] text-lg leading-relaxed"><slot /></div>
+    {meta && <p class="mt-2 font-semibold">{meta}</p>}
+    {
+      links.length > 0 && (
+        <p class="mt-4 flex flex-wrap gap-x-7 gap-y-2 text-lg font-semibold">
+          {links.map((link) => (
+            <a class="link" href={link.href} target="_blank" rel="noopener noreferrer">
+              {link.label}
+            </a>
+          ))}
+        </p>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .entry {
+    display: grid;
+    grid-template-columns: clamp(3rem, 11vw, 10rem) 1fr;
+    gap: clamp(1rem, 4vw, 4rem);
+  }
+
+  .pearl {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 36% 32%,
+      var(--color-inside) 0 14%,
+      var(--pearl) 14.5% 58%,
+      color-mix(in oklab, var(--pearl), var(--rib-shade) 22%) 58.5%
+    );
+    transition: scale 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+
+  .entry:hover .pearl {
+    scale: 1.12;
+  }
+
+  .entry a:hover {
+    text-decoration-line: underline;
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.12em;
+  }
+</style>

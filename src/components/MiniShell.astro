@@ -1,0 +1,42 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+const ribs = [-2, -1, 0, 1, 2];
+---
+
+<svg class:list={['mini-shell', className]} viewBox="-50 -56 100 64" aria-hidden="true">
+  {
+    ribs.map((position, index) => (
+      <path
+        style={`--position: ${position}; fill: var(--hue-${index + 1})`}
+        d="M0 0L-12.5 -40Q-11 -54 0 -54Q11 -54 12.5 -40Z"
+      />
+    ))
+  }
+  <path class="hinge" d="M-17 -5H17L12 6H-12Z"></path>
+</svg>
+
+<style>
+  .mini-shell {
+    display: block;
+    overflow: visible;
+  }
+
+  path:not(.hinge) {
+    transform: rotate(calc(var(--position) * 33deg * var(--open, 1)));
+    transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+    stroke: var(--rib-ink);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+  }
+
+  .hinge {
+    fill: var(--hue-3);
+    stroke: var(--rib-ink);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+  }
+</style>
