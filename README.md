@@ -50,5 +50,5 @@ The complete article is written in **Markdown**.
 
 Published posts appear on both `/blog/` and `/de/blog/`, with localized page chrome. The three
 newest posts also appear on each landing page. When no published posts exist, the landing-page
-section and navigation link are omitted. `_template.md` is intentionally a draft and can be copied
+section is omitted and the blog index shows a localized empty state. `_template.md` is intentionally a draft and can be copied
 when starting a post.

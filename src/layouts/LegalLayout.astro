@@ -1,23 +1,24 @@
 ---
-import ThemeToggle from '../components/ThemeToggle.astro';
+import Navigation from '../components/Navigation.astro';
+import Footer from '../components/Footer.astro';
+import { homeContent, type Locale } from '../content/home';
 import BaseLayout from './BaseLayout.astro';
 
 interface Props {
-  lang: 'en' | 'de';
+  lang: Locale;
   title: string;
   canonical: string;
 }
-
 const { lang, title, canonical } = Astro.props;
-const themeLabel =
-  lang === 'de'
-    ? 'Zwischen hellem und dunklem Modus wechseln'
-    : 'Toggle light and dark mode';
+const page = /impressum|legal-notice/.test(canonical) ? 'notice' : 'privacy';
 ---
 
-<BaseLayout lang={lang} title={title} canonical={canonical}>
-  <ThemeToggle label={themeLabel} fixed />
-  <main class="legal-prose">
-    <slot />
+<BaseLayout {lang} {title} {canonical}>
+  <Navigation locale={lang} {page} />
+  <main class="shell reading" id={homeContent[lang].mainId}>
+    <div class="prose">
+      <slot />
+    </div>
   </main>
+  <Footer locale={lang} />
 </BaseLayout>

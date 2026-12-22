@@ -1,0 +1,40 @@
+---
+/** Three local drawing surfaces projected onto the same axonometric grid. */
+interface Props {
+  width: number;
+  depth: number;
+  height: number;
+  x?: number;
+  y?: number;
+  z?: number;
+  top?: string;
+  front?: string;
+  side?: string;
+}
+const {
+  width,
+  depth,
+  height,
+  x = 0,
+  y = 0,
+  z = 0,
+  top = 'var(--sheet)',
+  front = 'var(--sheet)',
+  side = 'url(#hatch)',
+} = Astro.props;
+---
+
+<g transform={`translate(${x - y} ${(x + y) * 0.46 - z})`}>
+  <g transform="matrix(1 .46 -1 .46 0 0)">
+    <rect {width} height={depth} fill={top} />
+    <slot name="top" />
+  </g>
+  <g transform={`matrix(1 .46 0 1 ${-depth} ${depth * 0.46})`}>
+    <rect {width} {height} fill={front} />
+    <slot name="front" />
+  </g>
+  <g transform={`matrix(1 -.46 0 1 ${width - depth} ${(width + depth) * 0.46})`}>
+    <rect width={depth} {height} fill={side} />
+    <slot name="side" />
+  </g>
+</g>

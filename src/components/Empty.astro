@@ -1,0 +1,70 @@
+---
+interface Props {
+  message: string;
+  type: 'posts' | 'projects';
+}
+const { message, type } = Astro.props;
+---
+
+<div class="empty">
+  <svg
+    width="162"
+    viewBox="0 0 180 135"
+    aria-hidden="true"
+    stroke="var(--ink)"
+    stroke-width="2"
+    fill="var(--sheet)"
+    stroke-linejoin="round"
+  >
+    <path
+      d="M4 86l96 45m-16-2 89-42M7 91l98-45m-26 1 98 46"
+      stroke-dasharray="3 4"
+      stroke-width="1"
+    />
+    {type === 'projects' ? (
+      <>
+        <path d="M22 92V36l22-10 10 5 35-16v47Z" fill="var(--orange)" />
+        <path d="M22 92l67-30 52 24-67 30Z" />
+        <path d="M22 92V50l52 24v42Z" fill="var(--orange)" />
+        <path d="M22 50l67-30 52 24-67 30Z" fill="var(--ink)" />
+        <path d="M74 116l5-43 68-31-6 44Z" fill="var(--orange)" />
+        <path d="M34 65l26 12v13L34 78Z" />
+        <path d="M92 76l43-20m-43 25 43-20m-43 25 43-20" />
+      </>
+    ) : (
+      <>
+        <path d="M13 85l65 30 88-40v-9L101 36 13 76Z" fill="var(--orange)" />
+        <path d="M13 76l65 30 88-40-65-30Z" />
+        <path d="M13 59l65 30 88-40-65-30Z" />
+        <path d="M13 42l65 30 88-40-65-30Z" fill="var(--orange)" />
+        <path d="M43 40 95 17M53 45l52-23M63 50l26-12" />
+      </>
+    )}
+  </svg>
+  <p>{message}</p>
+  <slot />
+</div>
+<style>
+  .empty {
+    display: flex;
+    gap: 22px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  p {
+    color: var(--soft);
+    font-size: clamp(1.1rem, 1.5vw, 1.6rem);
+    letter-spacing: -0.025em;
+    flex: 1;
+  }
+  @media (max-width: 900px) {
+    .empty {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    svg {
+      width: 120px;
+    }
+  }
+</style>
