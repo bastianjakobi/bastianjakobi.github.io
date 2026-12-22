@@ -1,271 +1,217 @@
-@import "@fontsource-variable/montserrat";
+@import "@fontsource-variable/commissioner/full.css";
 @import "tailwindcss";
 
 @theme {
-  --font-body: "Montserrat Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-heading: "Montserrat Variable", ui-sans-serif, system-ui, sans-serif;
-  --color-ink: #0b2230;
-  --color-blue: #0b4f6c;
-  --color-cream: #f5f9fa;
-  --color-coral: #f5f9fa;
+  --font-body: "Commissioner Variable", ui-sans-serif, system-ui, sans-serif;
+
+  /* The sea around the shell, the ink, and the inside of the shell. */
+  --color-sea: light-dark(#adc6f7, #10123a);
+  --color-ink: light-dark(#210f42, #f1eaff);
+  --color-inside: light-dark(#f6f1fd, #232258);
+  --color-ears: light-dark(#210f42, #f1eaff);
+  --color-inside-shade: light-dark(#e9e1f8, #2b2a66);
+}
+
+:root {
+  color-scheme: light dark;
+
+  /* The outside of the shell, one hue per group of ribs. */
+  --hue-1: #ffd257;
+  --hue-2: #ff9d3f;
+  --hue-3: #ff6b4f;
+  --hue-4: #f98bbb;
+  --hue-5: #c79bf5;
+  --shade-1: #ffbd2e;
+  --shade-2: #fb8424;
+  --shade-3: #f2533c;
+  --shade-4: #f170a8;
+  --shade-5: #b283ee;
+  --rib-ink: #210f42;
+  --rib-shade: #5b1a4b;
+
+  /* How far the small shells are open: they close in the dark. */
+  --open: 1;
 }
 
 :root:has(.theme-toggle:checked) {
-  --color-ink: #e6f0f4;
-  --color-blue: #74c8ec;
-  --color-cream: #071821;
-  --color-coral: #153645;
-}
-
-:root:has(.theme-toggle:checked) .theme-hero {
-  filter: brightness(0.35) saturate(0.75);
-}
-
-:root:has(.theme-toggle:checked) .theme-icon {
-  filter: brightness(0) invert(1);
+  color-scheme: dark;
+  --open: 0.42;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-ink: #e6f0f4;
-    --color-blue: #74c8ec;
-    --color-cream: #071821;
-    --color-coral: #153645;
+    --open: 0.42;
   }
 
   :root:has(.theme-toggle:checked) {
-    --color-ink: #0b2230;
-    --color-blue: #0b4f6c;
-    --color-cream: #f5f9fa;
-    --color-coral: #f5f9fa;
+    color-scheme: light;
+    --open: 1;
   }
+}
 
-  .theme-hero {
-    filter: brightness(0.35) saturate(0.75);
-  }
+/* A saved choice wins over the system setting. */
+:root:root:root[data-theme="light"] {
+  color-scheme: light;
+  --open: 1;
+}
 
-  .theme-icon {
-    filter: brightness(0) invert(1);
-  }
-
-  :root:has(.theme-toggle:checked) .theme-hero,
-  :root:has(.theme-toggle:checked) .theme-icon {
-    filter: none;
-  }
+:root:root:root[data-theme="dark"] {
+  color-scheme: dark;
+  --open: 0.42;
 }
 
 @layer base {
   html {
-    color-scheme: light dark;
     scroll-behavior: smooth;
+    background: var(--color-sea);
   }
 
   body {
     min-width: 320px;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-variation-settings: "FLAR" 100, "VOLM" 100;
+    font-weight: 780;
+    line-height: 1;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 4px;
+    border-radius: 4px;
   }
 
   ::selection {
-    background: var(--color-blue);
-    color: var(--color-cream);
+    background: var(--hue-3);
+    color: var(--rib-ink);
   }
 }
 
 @layer components {
+  .link,
+  .prose a {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.22em;
+    text-decoration-color: var(--hue-3);
+    transition: text-decoration-thickness 0.15s;
+  }
+
+  .link:hover,
+  .prose a:hover {
+    text-decoration-thickness: 5px;
+  }
+
   .page-shell {
-    @apply mx-auto w-full max-w-[1440px] px-6 sm:px-10 lg:px-16;
+    margin-inline: auto;
+    width: 100%;
+    max-width: 90rem;
+    padding-inline: clamp(1.25rem, 3.4vw, 3rem);
   }
 
-  .font-heading {
-    font-weight: 700;
+  .page-title {
+    font-size: clamp(3.5rem, 13vw, 11.5rem);
+    line-height: 0.85;
+    margin-left: -0.04em;
   }
 
-  .skill {
-    @apply rounded-full border border-ink/20 px-4 py-2 text-sm text-ink/75 transition-colors hover:border-blue hover:text-ink;
+  /* The inside of the shell: a calm surface for longer texts. */
+  .sheet {
+    background: var(--color-inside);
+    border-radius: 1.5rem 1.5rem 50% 50% / 1.5rem 1.5rem 7rem 7rem;
+    padding: clamp(2rem, 6vw, 5rem) clamp(1.25rem, 7vw, 6rem) 9rem;
   }
 
-  .project-link {
-    @apply inline-flex items-center gap-2 rounded-full border border-cream/30 px-5 py-3 font-heading text-sm font-bold text-cream transition-colors hover:border-cream hover:bg-cream hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cream;
+  .prose {
+    max-width: 68ch;
+    margin-inline: auto;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
   }
 
-  .project-description p {
-    @apply m-0;
+  .prose h1 {
+    font-size: clamp(2.1rem, 6vw, 4.5rem);
+    margin-bottom: 2.5rem;
+    overflow-wrap: normal;
+    hyphens: auto;
   }
 
-  .footer-icon {
-    @apply grid size-11 place-items-center rounded-full border border-ink/20 transition-colors hover:border-ink hover:bg-ink/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue;
+  .prose h2 {
+    font-size: 1.7rem;
+    margin: 3rem 0 0.8rem;
   }
 
-  .theme-toggle-button {
-    @apply grid size-11 cursor-pointer place-items-center rounded-full border border-ink/20 bg-cream/40 text-ink transition-colors hover:border-ink hover:bg-cream/80;
+  .prose h3 {
+    font-size: 1.25rem;
+    margin: 2rem 0 0.5rem;
   }
 
-  .legal-prose {
-    @apply mx-auto max-w-4xl px-5 py-14 text-base leading-relaxed text-ink/75 sm:px-8 sm:py-20;
+  .prose p,
+  .prose ul,
+  .prose ol,
+  .prose pre,
+  .prose blockquote {
+    margin-block: 1.1rem;
   }
 
-  .legal-prose h1 {
-    @apply mb-10 font-heading text-4xl font-bold tracking-[-0.05em] text-ink sm:text-6xl;
+  .prose ul {
+    list-style: disc;
+    padding-left: 1.4rem;
   }
 
-  .legal-prose h2 {
-    @apply mb-3 mt-10 font-heading text-2xl font-bold tracking-[-0.035em] text-ink;
+  .prose ol {
+    list-style: decimal;
+    padding-left: 1.4rem;
   }
 
-  .legal-prose h3 {
-    @apply mb-2 mt-7 font-heading text-lg font-bold text-ink;
+  .prose li {
+    margin-block: 0.4rem;
   }
 
-  .legal-prose p {
-    @apply my-4;
+  .prose blockquote {
+    font-size: 1.35rem;
+    font-weight: 600;
+    line-height: 1.4;
+    padding-inline: 2rem;
   }
 
-  .legal-prose ul {
-    @apply my-4 list-disc space-y-2 pl-6;
+  .prose code {
+    background: var(--color-inside-shade);
+    border-radius: 0.3rem;
+    padding: 0.1em 0.35em;
+    font-size: 0.9em;
   }
 
-  .legal-prose a {
-    @apply text-blue underline decoration-blue/50 underline-offset-4 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue;
+  .prose pre {
+    overflow-x: auto;
+    border-radius: 1rem;
+    background: #10123a !important;
+    color: #f1eaff;
+    padding: 1.25rem;
+    line-height: 1.5;
   }
 
-  .markdown-prose {
-    @apply text-lg leading-[1.85] text-ink/75;
+  .prose pre code {
+    background: none;
+    padding: 0;
   }
-
-  .markdown-prose h2 {
-    @apply mb-4 mt-12 font-heading text-3xl tracking-[-0.04em] text-ink;
-  }
-
-  .markdown-prose h3 {
-    @apply mb-3 mt-10 font-heading text-2xl tracking-[-0.035em] text-ink;
-  }
-
-  .markdown-prose p {
-    @apply my-6;
-  }
-
-  .markdown-prose ul,
-  .markdown-prose ol {
-    @apply my-6 space-y-2 pl-7;
-  }
-
-  .markdown-prose ul {
-    @apply list-disc;
-  }
-
-  .markdown-prose ol {
-    @apply list-decimal;
-  }
-
-  .markdown-prose a {
-    @apply text-blue underline decoration-blue/50 underline-offset-4 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue;
-  }
-
-  .markdown-prose blockquote {
-    @apply my-8 border-l-4 border-blue/40 pl-6 italic text-ink/65;
-  }
-
-  .markdown-prose code {
-    @apply rounded bg-ink/10 px-1.5 py-0.5 font-mono text-[0.9em] text-ink;
-  }
-
-  .markdown-prose pre {
-    @apply my-8 overflow-x-auto rounded-2xl bg-ink p-5 text-base text-cream;
-  }
-
-  .markdown-prose pre code {
-    @apply bg-transparent p-0 text-inherit;
-  }
-}
-
-.theme-toggle:focus-visible + .theme-toggle-button {
-  outline: 2px solid var(--color-blue);
-  outline-offset: 2px;
-}
-
-.theme-toggle-sun,
-.theme-toggle-moon {
-  place-items: center;
-}
-
-.theme-toggle-sun {
-  display: grid;
-}
-
-.theme-toggle-moon {
-  display: none;
-}
-
-.theme-toggle:checked + .theme-toggle-button .theme-toggle-sun {
-  display: none;
-}
-
-.theme-toggle:checked + .theme-toggle-button .theme-toggle-moon {
-  display: grid;
-}
-
-@media (prefers-color-scheme: dark) {
-  .theme-toggle-button .theme-toggle-sun {
-    display: none;
-  }
-
-  .theme-toggle-button .theme-toggle-moon {
-    display: grid;
-  }
-
-  .theme-toggle:checked + .theme-toggle-button .theme-toggle-sun {
-    display: grid;
-  }
-
-  .theme-toggle:checked + .theme-toggle-button .theme-toggle-moon {
-    display: none;
-  }
-}
-
-:root[data-theme="light"] {
-  --color-ink: #0b2230;
-  --color-blue: #0b4f6c;
-  --color-cream: #f5f9fa;
-  --color-coral: #f5f9fa;
-}
-
-:root[data-theme="dark"] {
-  --color-ink: #e6f0f4;
-  --color-blue: #74c8ec;
-  --color-cream: #071821;
-  --color-coral: #153645;
-}
-
-:root[data-theme="light"] .theme-hero,
-:root[data-theme="light"] .theme-icon {
-  filter: none;
-}
-
-:root[data-theme="dark"] .theme-hero {
-  filter: brightness(0.35) saturate(0.75);
-}
-
-:root[data-theme="dark"] .theme-icon {
-  filter: brightness(0) invert(1);
-}
-
-:root[data-theme="light"] .theme-toggle-button .theme-toggle-sun {
-  display: grid;
-}
-
-:root[data-theme="light"] .theme-toggle-button .theme-toggle-moon {
-  display: none;
-}
-
-:root[data-theme="dark"] .theme-toggle-button .theme-toggle-sun {
-  display: none;
-}
-
-:root[data-theme="dark"] .theme-toggle-button .theme-toggle-moon {
-  display: grid;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

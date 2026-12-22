@@ -1,6 +1,26 @@
 ---
+import MiniShell from '../components/MiniShell.astro';
+import Shell from '../components/Shell.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
+import { common, homeContent, type Locale } from '../content/home';
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const copies: { locale: Locale; home: string; title: string; text: string; link: string }[] = [
+  {
+    locale: 'en',
+    home: '/',
+    title: 'This shell is empty.',
+    text: 'The page you were looking for doesn’t exist.',
+    link: 'Go home',
+  },
+  {
+    locale: 'de',
+    home: '/de/',
+    title: 'Diese Muschel ist leer.',
+    text: 'Die gesuchte Seite existiert nicht.',
+    link: 'Zur Startseite',
+  },
+];
 ---
 
 <BaseLayout
@@ -20,67 +40,70 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     }
   </script>
 
-  <header>
-    <nav
-      aria-label="Error page navigation / Navigation der Fehlerseite"
-      class="page-shell fixed inset-x-0 top-0 z-50 isolate flex items-center justify-between py-6 before:fixed before:inset-x-0 before:top-0 before:-z-10 before:h-[92px] before:border-b before:border-ink/10 before:bg-cream/90 before:backdrop-blur-xl"
-    >
-      <a
-        data-error-copy="en"
-        href="/"
-        aria-label="Go to the home page"
-        class="font-heading text-lg tracking-[-0.04em] text-ink transition-colors hover:text-blue focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue"
-      >
-        BJ.
-      </a>
-      <a
-        data-error-copy="de"
-        href="/de/"
-        aria-label="Zur Startseite"
-        class="font-heading text-lg tracking-[-0.04em] text-ink transition-colors hover:text-blue focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue"
-      >
-        BJ.
-      </a>
+  <div class="flex min-h-svh flex-col">
+    <header class="page-shell flex items-center justify-between py-5">
+      {
+        copies.map(({ locale, home }) => (
+          <a
+            data-error-copy={locale}
+            href={home}
+            aria-label={homeContent[locale].homeLabel}
+            class="font-semibold"
+          >
+            <span class="flex items-center gap-3">
+              <MiniShell class="w-10 [--open:1]" />
+              {common.name}
+            </span>
+          </a>
+        ))
+      }
       <ThemeToggle label="Switch color theme / Farbschema wechseln" />
-    </nav>
-  </header>
+    </header>
 
-  <main class="page-shell flex min-h-svh items-center pt-[92px] text-ink">
-    <div data-error-copy="en" class="max-w-3xl">
-      <h1
-        class="font-heading text-[clamp(2.5rem,6.75vw,5.75rem)] leading-none tracking-[-0.07em] text-ink"
-      >
-        404
-      </h1>
-      <p class="mt-8 max-w-2xl text-base leading-relaxed text-ink/70 sm:text-lg lg:text-xl">
-        This page doesn’t exist.
-      </p>
-      <a
-        href="/"
-        class="mt-8 inline-flex rounded-full bg-ink px-6 py-3.5 font-heading text-sm text-cream transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue motion-reduce:transform-none"
-      >
-        Go home
-      </a>
-    </div>
-
-    <div data-error-copy="de" class="max-w-3xl" lang="de">
-      <h1
-        class="font-heading text-[clamp(2.5rem,6.75vw,5.75rem)] leading-none tracking-[-0.07em] text-ink"
-      >
-        404
-      </h1>
-      <p class="mt-8 max-w-2xl text-base leading-relaxed text-ink/70 sm:text-lg lg:text-xl">
-        Diese Seite existiert nicht.
-      </p>
-      <a
-        href="/de/"
-        class="mt-8 inline-flex rounded-full bg-ink px-6 py-3.5 font-heading text-sm text-cream transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue motion-reduce:transform-none"
-      >
-        Zur Startseite
-      </a>
-    </div>
-  </main>
+    <main class="flex grow flex-col justify-end">
+      <div class="fan">
+        <Shell
+          id="not-found"
+          groups={[{ ribs: [{ label: '4' }] }, { ribs: [{ label: '0' }] }, { ribs: [{ label: '4' }] }]}
+        />
+      </div>
+      {
+        copies.map(({ locale, home, title, text, link }) => (
+          <div
+            data-error-copy={locale}
+            lang={locale}
+            class="px-5 pb-10 pt-6 text-center text-lg"
+          >
+            <h1 class="text-[clamp(2.6rem,8vw,7rem)]">
+              <span class="sr-only">404: </span>
+              {title}
+            </h1>
+            <p class="mt-5">
+              {text}{' '}
+              <a class="link font-semibold" href={home}>
+                {link}
+              </a>
+            </p>
+          </div>
+        ))
+      }
+    </main>
+  </div>
 </BaseLayout>
+
+<style>
+  .fan {
+    margin-inline: auto;
+    width: min(100%, calc((100svh - 20rem) * 2.18));
+  }
+
+  @media (max-width: 47.99rem) {
+    .fan {
+      width: min(100%, calc((100svh - 17rem) * 0.557));
+      margin-left: 0;
+    }
+  }
+</style>
 
 <style is:global>
   [data-error-copy='de'] {

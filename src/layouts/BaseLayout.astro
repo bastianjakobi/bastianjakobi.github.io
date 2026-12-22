@@ -1,4 +1,5 @@
 ---
+import fontUrl from '@fontsource-variable/commissioner/files/commissioner-latin-full-normal.woff2?url';
 import '../styles/global.css';
 
 interface Props {
@@ -38,8 +39,8 @@ const {
     {home && <meta name="author" content="Bastian Jakobi" />}
     <meta name="robots" content={robots} />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f5f9fa" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#071821" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#adc6f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#10123a" media="(prefers-color-scheme: dark)" />
     {canonical && <link rel="canonical" href={canonical} />}
     {
       home && (
@@ -50,20 +51,13 @@ const {
         </>
       )
     }
-    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {
       home && (
         <>
-          <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-          <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
           <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-          <link
-            rel="preload"
-            href="/hero-bg-2400.webp"
-            as="image"
-            type="image/webp"
-            fetchpriority="high"
-          />
           <meta property="og:type" content="website" />
           <meta property="og:locale" content={ogLocale} />
           <meta property="og:locale:alternate" content={alternateOgLocale} />
@@ -121,7 +115,7 @@ const {
       )
     }
   </head>
-  <body class="bg-cream font-body text-ink antialiased">
+  <body class="bg-sea font-body text-ink antialiased">
     <slot />
   </body>
 </html>

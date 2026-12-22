@@ -1,6 +1,8 @@
 ---
-import Navigation from './Navigation.astro';
-import { common, homeContent, type Locale } from '../content/home';
+import LanguageSwitch from './LanguageSwitch.astro';
+import Shell from './Shell.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { common, homeContent, skillGroups, type Locale } from '../content/home';
 
 interface Props {
   locale: Locale;
@@ -9,54 +11,208 @@ interface Props {
 
 const { locale, hasBlogPosts = false } = Astro.props;
 const content = homeContent[locale];
+const skills = skillGroups[locale];
+const links = [
+  { href: `#${content.aboutId}`, label: content.aboutNav },
+  { href: `#${content.projectsId}`, label: content.projectsNav },
+  ...(hasBlogPosts ? [{ href: `#${content.blogId}`, label: content.blogNav }] : []),
+];
 ---
 
 <a
   href={`#${content.mainId}`}
-  class="sr-only z-50 rounded-full bg-coral px-5 py-3 font-heading text-sm text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+  class="sr-only z-50 bg-ink px-5 py-3 font-semibold text-sea focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
 >
   {content.skip}
 </a>
 
-<header id="top" class="relative isolate min-h-svh overflow-hidden bg-cream text-ink">
-  <img
-    src="/hero-bg-2400.webp"
-    alt=""
-    aria-hidden="true"
-    width="2400"
-    height="1800"
-    fetchpriority="high"
-    decoding="async"
-    class="theme-hero pointer-events-none absolute inset-0 -z-20 size-full object-cover object-center opacity-70"
-  />
-  <div class="pointer-events-none absolute inset-0 -z-10 bg-cream/35" aria-hidden="true"></div>
+<header id="top" class="hero">
+  <div class="corner corner-start">
+    <nav aria-label={content.navLabel}>
+      <ul class="flex gap-5 font-semibold">
+        {
+          links.map(({ href, label }) => (
+            <li>
+              <a href={href} class="link grid h-11 place-items-center">
+                {label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <p class="note">{content.nameNote}</p>
+  </div>
 
-  <Navigation locale={locale} hasBlogPosts={hasBlogPosts} />
-
-  <div class="page-shell flex min-h-svh items-center pt-[92px]">
-    <div class="grid max-w-5xl gap-8">
-      <h1
-        class="whitespace-nowrap font-heading text-[clamp(2.5rem,6.75vw,5.75rem)] leading-none tracking-[-0.07em] text-ink"
-      >
-        {common.name}
-      </h1>
-      <p class="max-w-2xl text-base leading-relaxed text-ink/70 sm:text-lg lg:text-xl">
-        {content.hero}
-      </p>
-      <div class="flex flex-wrap gap-3">
-        <a
-          href={`#${content.aboutId}`}
-          class="rounded-full bg-ink px-6 py-3.5 font-heading text-sm text-cream transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue motion-reduce:transform-none"
-        >
-          {content.aboutCta}
-        </a>
-        <a
-          href={`#${content.projectsId}`}
-          class="rounded-full border border-ink/30 bg-cream/30 px-6 py-3.5 font-heading text-sm text-ink transition-colors hover:border-ink hover:bg-cream/70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue"
-        >
-          {content.projectsCta}
-        </a>
-      </div>
+  <div class="corner corner-end">
+    <div class="flex items-center gap-2">
+      <LanguageSwitch locale={locale} paths={{ en: '/', de: '/de/' }} />
+      <ThemeToggle label={content.themeLabel} />
     </div>
+    <p class="note">{content.shellNote}</p>
+  </div>
+
+  <div class="fan">
+    <Shell
+      id="skills"
+      groups={skills.map((group) => ({
+        title: group.title,
+        ribs: group.skills.map((label) => ({ label })),
+      }))}
+    />
+    <section class="sr-only" aria-labelledby="skills-title">
+      <h2 id="skills-title">{content.skillsTitle}</h2>
+      {
+        skills.map((group) => (
+          <>
+            <h3>{group.title}</h3>
+            <ul>
+              {group.skills.map((skill) => (
+                <li>{skill}</li>
+              ))}
+            </ul>
+          </>
+        ))
+      }
+    </section>
+  </div>
+
+  <div class="title">
+    <h1>{common.name}</h1>
+    <p>
+      <span>{content.hero}</span>
+      <span>{content.heroFocus}</span>
+    </p>
   </div>
 </header>
+
+<style>
+  .hero {
+    --name-size: min(14.6vw, 27svh);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: min(100svh, 70vw);
+    padding-top: 1rem;
+  }
+
+  .fan {
+    display: grid;
+    flex: 1;
+    min-height: 0;
+    align-items: end;
+    margin-inline: auto;
+    width: min(100%, calc((100svh - var(--name-size) * 0.82 - 4.5rem) * 2.2));
+  }
+
+  .corner {
+    position: absolute;
+    top: 1rem;
+    z-index: 1;
+  }
+
+  .corner-start {
+    left: clamp(1.25rem, 2.4vw, 3rem);
+  }
+
+  .corner-end {
+    right: clamp(1.25rem, 2.4vw, 3rem);
+    display: grid;
+    justify-items: end;
+    text-align: right;
+  }
+
+  .note {
+    margin-top: 0.4rem;
+    max-width: 21ch;
+    font-size: clamp(0.95rem, 1.2vw, 1.25rem);
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  .title {
+    margin-inline: auto;
+    width: fit-content;
+  }
+
+  h1 {
+    font-size: var(--name-size);
+    line-height: 0.8;
+    letter-spacing: -0.012em;
+    white-space: nowrap;
+    padding-top: 0.06em;
+  }
+
+  /* The descender of the J hangs between the two halves of this line. */
+  .title p {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: 2rem;
+    padding: 0.9rem 0.2rem 1rem;
+    font-size: clamp(1rem, 1.4vw, 1.6rem);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  @media (max-width: 68rem) {
+    /* Not enough room next to the descender. */
+    .title p {
+      padding-top: calc(var(--name-size) * 0.23);
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    .hero {
+      min-height: 0;
+      padding-top: 0;
+    }
+
+    .fan {
+      width: 100%;
+      max-width: 30rem;
+      margin-inline: 0;
+    }
+
+    .corner-start nav {
+      display: none;
+    }
+
+    .corner-start {
+      position: static;
+      order: 1;
+      padding: 0 1.25rem 2.5rem;
+    }
+
+    .corner-end .note {
+      display: none;
+    }
+
+    .note {
+      margin: 0;
+      max-width: none;
+      font-size: 1.0625rem;
+    }
+
+    .title {
+      margin: 0;
+      width: auto;
+      padding-inline: 1.25rem;
+    }
+
+    h1 {
+      font-size: 24.5vw;
+      white-space: normal;
+      line-height: 0.82;
+      margin-left: -0.05em;
+    }
+
+    .title p {
+      display: grid;
+      gap: 0.35rem;
+      padding: 1.7rem 0 1.1rem;
+      font-size: 1.0625rem;
+    }
+  }
+</style>

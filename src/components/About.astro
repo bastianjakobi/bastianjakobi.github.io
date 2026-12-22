@@ -1,5 +1,5 @@
 ---
-import { common, homeContent, skillGroups, type Locale } from '../content/home';
+import { homeContent, type Locale } from '../content/home';
 
 interface Props {
   locale: Locale;
@@ -7,78 +7,221 @@ interface Props {
 
 const { locale } = Astro.props;
 const content = homeContent[locale];
-const groups = skillGroups[locale];
+
+// The lower valve of the shell, in percent of the section. `halfWidth` is its outline: it opens from
+// the hinge below the name like a half disc. The ribs divide that width evenly, and the text follows
+// the same curves.
+const parts = content.aboutBody.length;
+const split = 0.45;
+/** Space between the text and the edges of a rib. */
+const gap = 2.5;
+const halfWidth = (y: number) => 48.6 * Math.pow(1 - Math.pow(1 - Math.min(y / 0.74, 1), 2.3), 0.5);
+const edgeAt = (index: number, y: number) => 50 + ((2 * index) / parts - 1) * halfWidth(y);
+const steps = Array.from({ length: 25 }, (_, step) => step / 24);
+const round = (value: number) => Math.round(value * 100) / 100;
+
+/** The rim is lower in the middle, like the edge of a disc. */
+const rimAt = (index: number) => 0.955 - 0.085 * Math.pow((2 * index) / parts - 1, 2);
+const edge = (index: number) =>
+  steps.map((step) => {
+    // More steps near the hinge, where the curve turns fastest.
+    const y = step * step * rimAt(index);
+    return `${round(edgeAt(index, y))} ${round(y * 100)}`;
+  });
+const rib = (index: number) => {
+  const left = rimAt(index);
+  const right = rimAt(index + 1);
+  const from = edgeAt(index, left);
+  const to = edgeAt(index + 1, right);
+  const third = (to - from) * 0.24;
+  return (
+    `M${edge(index).join('L')}` +
+    `C${from + third * 0.3} ${left * 100 + 6} ${to - third * 0.3} ${right * 100 + 6} ${to} ${right * 100}` +
+    `L${edge(index + 1).reverse().join('L')}Z`
+  );
+};
+const flutes = Array.from({ length: parts * 4 + 1 }, (_, index) => index / 4).filter(
+  (index) => !Number.isInteger(index),
+);
+
+/** Float that keeps text between `start` and `end` (as rib edges) in one row of the section. */
+const row = (start: number, end: number, top: number, bottom: number) => {
+  const samples = steps.map((step) => top + (bottom - top) * step);
+  const box = {
+    left: Math.min(...samples.map((y) => edgeAt(start, y))),
+    right: Math.max(...samples.map((y) => edgeAt(end, y))),
+  };
+  const width = box.right - box.left;
+  // Together the floats have to stay narrower than the row, otherwise the second one drops below.
+  const limit = width / 2 - 0.05;
+  const startWidth = Math.min(Math.max(...samples.map((y) => edgeAt(start, y) + gap - box.left)), limit);
+  const endWidth = Math.min(Math.max(...samples.map((y) => box.right - edgeAt(end, y) + gap)), limit);
+  const percent = (value: number) => `${round(value * 100)}%`;
+  const startShape = samples.map(
+    (y, step) => `${percent((edgeAt(start, y) + gap - box.left) / startWidth)} ${percent(steps[step]!)}`,
+  );
+  const endShape = samples.map(
+    (y, step) =>
+      `${percent(1 - (box.right - edgeAt(end, y) + gap) / endWidth)} ${percent(steps[step]!)}`,
+  );
+
+  return {
+    box: `--left: ${round(box.left)}%; --width: ${round(width)}%`,
+    start: `--edge: ${percent(startWidth / width)}; shape-outside: polygon(0% 0%, ${startShape.join(', ')}, 0% 100%)`,
+    end: `--edge: ${percent(endWidth / width)}; shape-outside: polygon(100% 0%, ${endShape.join(', ')}, 100% 100%)`,
+  };
+};
+const leadRow = row(0, parts, 0, split);
 ---
 
-<section id={content.aboutId} aria-labelledby={content.aboutTitleId} class="scroll-mt-28">
-  <div class="page-shell py-20 sm:py-28 lg:py-36">
-    <h2
-      id={content.aboutTitleId}
-      class="whitespace-nowrap font-heading text-[clamp(2.25rem,6vw,4.5rem)] leading-none tracking-[-0.06em] text-ink"
-    >
-      {content.aboutTitle}
-    </h2>
+<section id={content.aboutId} aria-labelledby={content.aboutTitleId} class="inside">
+  <svg class="valve" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    {content.aboutBody.map((_, index) => <path class:list={['part', { odd: index % 2 }]} d={rib(index)} />)}
+    {flutes.map((index) => <path class="flute" d={`M${edge(index).join('L')}`} />)}
+  </svg>
 
-    <div class="mt-8 max-w-5xl sm:mt-10">
-      <p class="font-heading text-sm leading-[1.85] text-ink">
-        {content.aboutLead}
-      </p>
-      <div class="mt-8 space-y-6 text-sm leading-[1.85] text-ink/75">
-        {content.aboutBody.map((paragraph) => <p>{paragraph}</p>)}
-        {
-          content.aboutContact && (
-            <p>
-              {content.aboutContact.prefix}{' '}
-              <a
-                href={content.emailHref}
-                class="font-medium text-ink underline decoration-coral decoration-2 underline-offset-4 transition-colors hover:text-blue focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue"
-              >
-                {content.aboutContact.email}
-              </a>{' '}
-              {content.aboutContact.conjunction}{' '}
-              <a
-                href={common.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="font-medium text-ink underline decoration-coral decoration-2 underline-offset-4 transition-colors hover:text-blue focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue"
-              >
-                {content.aboutContact.linkedin}
-              </a>
-              {content.aboutContact.suffix}
-            </p>
-          )
-        }
-      </div>
-
-      <div class="mt-12 border-t border-ink/15 pt-8">
-        <h3 class="font-heading text-xl tracking-[-0.03em] text-ink">{content.skillsTitle}</h3>
-        <div class="mt-6 grid gap-x-12 gap-y-8 md:grid-cols-2">
-          {
-            groups.map((group, index) => {
-              const headingId = `${content.aboutId}-skill-group-${index}`;
-
-              return (
-                <section aria-labelledby={headingId}>
-                  <h4 id={headingId} class="font-heading text-sm tracking-wide text-blue">
-                    {group.title}
-                  </h4>
-                  <ul class="mt-3 flex flex-wrap gap-2.5">
-                    {group.skills.map((skill) => <li class="skill">{skill}</li>)}
-                  </ul>
-                </section>
-              );
-            })
-          }
-        </div>
-        <a
-          href={content.resumeHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="mt-8 inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3.5 font-heading text-sm text-cream transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-coral motion-reduce:transform-none"
-        >
-          {content.resumeLabel} <span aria-hidden="true">↗</span>
-        </a>
-      </div>
-    </div>
+  <h2 id={content.aboutTitleId} class="sr-only">{content.aboutTitle}</h2>
+  <div class="lead" style={leadRow.box}>
+    <span class="edge edge-start" style={leadRow.start} aria-hidden="true"></span>
+    <span class="edge edge-end" style={leadRow.end} aria-hidden="true"></span>
+    <p>{content.aboutLead}</p>
   </div>
+  {
+    content.aboutBody.map(({ title, text }, index) => {
+      const { box, start, end } = row(index, index + 1, split, 1);
+      return (
+        <article style={box}>
+          <span class="edge edge-start" style={start} aria-hidden="true" />
+          <span class="edge edge-end" style={end} aria-hidden="true" />
+          <h3>{title}</h3>
+          <p>{text}</p>
+        </article>
+      );
+    })
+  }
 </section>
+
+<style>
+  .inside {
+    position: relative;
+    isolation: isolate;
+    scroll-margin-top: 1rem;
+  }
+
+  .valve {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+  }
+
+  .part {
+    fill: var(--color-inside);
+  }
+
+  .part.odd {
+    fill: var(--color-inside-shade);
+  }
+
+  .flute {
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+    opacity: 0.09;
+  }
+
+  .lead p {
+    font-variation-settings: 'FLAR' 60, 'VOLM' 60;
+    font-weight: 650;
+    line-height: 1.12;
+  }
+
+  h3 {
+    font-size: clamp(1.8rem, 2.5vw, 2.6rem);
+    margin-bottom: 0.7rem;
+  }
+
+  article p {
+    line-height: 1.55;
+  }
+
+  @media (min-width: 75rem) {
+    .inside {
+      display: grid;
+      grid-template: 45% 55% / 100%;
+      height: max(68.5vw, 51.5rem);
+    }
+
+    .lead,
+    article {
+      margin-left: var(--left);
+      width: var(--width);
+    }
+
+    .lead {
+      grid-area: 1 / 1;
+      hyphens: none;
+      padding-top: 8vw;
+      font-size: 3.05vw;
+      text-align: center;
+    }
+
+    article {
+      grid-area: 2 / 1;
+      padding-top: 1vw;
+      font-size: max(1.0625rem, 1.36vw);
+    }
+
+    /* Floats that trace the edges of the ribs, so that the text takes the shape of the shell. */
+    .edge {
+      width: var(--edge);
+      height: 100%;
+    }
+
+    .edge-start {
+      float: left;
+    }
+
+    .edge-end {
+      float: right;
+    }
+
+    .lead .edge {
+      margin-top: -8vw;
+      height: calc(100% + 8vw);
+    }
+
+    article .edge {
+      margin-top: -1vw;
+      height: calc(100% + 1vw);
+    }
+  }
+
+  @media (max-width: 74.99rem) {
+    .inside {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 3rem;
+      padding: 7rem clamp(1.25rem, 8vw, 6rem) 8rem;
+      background: var(--color-inside);
+      clip-path: polygon(32% 0, 68% 0, 100% 5rem, 100% 100%, 0 100%, 0 5rem);
+      border-radius: 0 0 50% 50% / 0 0 5rem 5rem;
+    }
+
+    .valve,
+    .edge {
+      display: none;
+    }
+
+    .lead {
+      font-size: clamp(1.75rem, 5vw, 3rem);
+    }
+
+    article {
+      max-width: 60ch;
+      font-size: 1.0625rem;
+    }
+  }
+</style>

@@ -19,3 +19,11 @@ export async function getPublishedBlogPosts(): Promise<CollectionEntry<'blog'>[]
 export function getBlogPostPath(post: CollectionEntry<'blog'>): string {
   return `/blog/${post.id}/`;
 }
+
+export function formatDate(date: Date, locale: Locale): string {
+  return new Intl.DateTimeFormat(locale, {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+  }).format(date);
+}

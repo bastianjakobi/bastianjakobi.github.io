@@ -1,4 +1,5 @@
 ---
+import Shell from './Shell.astro';
 import { common, homeContent, type Locale } from '../content/home';
 
 interface Props {
@@ -7,82 +8,36 @@ interface Props {
 
 const { locale } = Astro.props;
 const content = homeContent[locale];
-const fallbackYear = new Date().getFullYear();
+const year = new Date().getFullYear();
 const legalNoticePath =
   locale === 'de' ? '/docs/impressum.html' : '/docs/legal-notice.html';
 const privacyPolicyPath =
   locale === 'de' ? '/docs/dsgvo.html' : '/docs/privacy-policy.html';
 ---
 
-<footer class="border-t border-ink/10 bg-cream text-ink">
-  <div
-    class="page-shell grid gap-10 py-14 lg:grid-cols-[1fr_auto] lg:items-end"
-  >
-    <div>
-      <p class="font-heading text-2xl tracking-[-0.04em]">
-        &copy; Bastian Jakobi{' '}
-        <time datetime={String(fallbackYear)} data-current-year>{fallbackYear}</time>.
-      </p>
-      <div class="mt-6 flex gap-3">
-        <a
-          href={common.github}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="footer-icon"
-        >
-          <img
-            class="theme-icon"
-            src="/icons/github-dark.svg"
-            width="22"
-            height="22"
-            alt={content.githubLabel}
-          />
-        </a>
-        <a
-          href={common.linkedin}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="footer-icon"
-        >
-          <img
-            class="theme-icon"
-            src="/icons/linkedin-dark.svg"
-            width="20"
-            height="23"
-            alt={content.linkedinLabel}
-          />
-        </a>
-        <a href={content.emailHref} class="footer-icon">
-          <img
-            class="theme-icon"
-            src="/icons/mail.svg"
-            width="22"
-            height="22"
-            alt={content.emailLabel}
-          />
-        </a>
-      </div>
-    </div>
-    <nav
-      aria-label={content.legalLabel}
-      class="flex flex-wrap gap-x-6 gap-y-3 text-sm text-ink/65"
-    >
-      <a
-        href={legalNoticePath}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="underline decoration-ink/25 underline-offset-4 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue"
-      >
-        {content.legalNotice}
-      </a>
-      <a
-        href={privacyPolicyPath}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="underline decoration-ink/25 underline-offset-4 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue"
-      >
-        {content.privacyPolicy}
-      </a>
+<footer class="contact">
+  <div class="intro">
+    <h2>{content.contactTitle}</h2>
+    <p>{content.contactText}</p>
+  </div>
+  <div class="fan">
+    <Shell
+      id="contact"
+      groups={[
+        { ribs: [{ label: content.contactEmail, href: content.emailHref, name: content.emailLabel }] },
+        { ribs: [{ label: 'LinkedIn', href: common.linkedin, name: content.linkedinLabel, external: true }] },
+        { ribs: [{ label: 'GitHub', href: common.github, name: content.githubLabel, external: true }] },
+        { ribs: [{ label: content.contactResume, href: content.resumeHref, name: content.resumeLabel, external: true }] },
+      ]}
+    />
+  </div>
+  <div class="base">
+    <p>
+      &copy; {common.name}{' '}<time datetime={String(year)} data-current-year>{year}</time>
+    </p>
+    <nav aria-label={content.legalLabel}>
+      <a class="link" href={legalNoticePath}>{content.legalNotice}</a>
+      <a class="link" href={privacyPolicyPath}>{content.privacyPolicy}</a>
     </nav>
   </div>
 </footer>
@@ -95,3 +50,60 @@ const privacyPolicyPath =
     year.setAttribute('datetime', currentYear);
   });
 </script>
+
+<style>
+  .intro {
+    padding: 2rem clamp(1.25rem, 3.4vw, 3rem) 3rem;
+    text-align: center;
+  }
+
+  h2 {
+    font-size: clamp(3rem, 9vw, 8rem);
+    line-height: 0.9;
+  }
+
+  .intro p {
+    margin: 1.75rem auto 0;
+    max-width: 46ch;
+    font-size: clamp(1.1rem, 1.6vw, 1.5rem);
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+
+  .fan {
+    margin-inline: auto;
+    width: min(100%, calc((100svh - 5rem) * 2.18));
+  }
+
+  .base {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    padding: 1.25rem clamp(1.25rem, 3.4vw, 3rem) 1.5rem;
+    font-weight: 600;
+  }
+
+  .base nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.75rem;
+  }
+
+  @media (max-width: 47.99rem) {
+    .intro {
+      padding-bottom: 1rem;
+      text-align: left;
+    }
+
+    .intro p {
+      margin-inline: 0;
+    }
+
+    .fan {
+      width: 100%;
+      max-width: 30rem;
+      margin-inline: 0;
+    }
+  }
+</style>

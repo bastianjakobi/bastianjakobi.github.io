@@ -1,5 +1,7 @@
 ---
+import MiniShell from '../components/MiniShell.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
+import { common, homeContent } from '../content/home';
 import BaseLayout from './BaseLayout.astro';
 
 interface Props {
@@ -9,15 +11,22 @@ interface Props {
 }
 
 const { lang, title, canonical } = Astro.props;
-const themeLabel =
-  lang === 'de'
-    ? 'Zwischen hellem und dunklem Modus wechseln'
-    : 'Toggle light and dark mode';
+const content = homeContent[lang];
 ---
 
 <BaseLayout lang={lang} title={title} canonical={canonical}>
-  <ThemeToggle label={themeLabel} fixed />
-  <main class="legal-prose">
-    <slot />
+  <header class="page-shell flex items-center justify-between py-5">
+    <a
+      href={lang === 'de' ? '/de/' : '/'}
+      aria-label={content.homeLabel}
+      class="flex items-center gap-3 font-semibold"
+    >
+      <MiniShell class="w-10 [--open:1]" />
+      {common.name}
+    </a>
+    <ThemeToggle label={content.themeLabel} />
+  </header>
+  <main class="sheet mx-auto mb-16 max-w-[72rem]">
+    <div class="prose"><slot /></div>
   </main>
 </BaseLayout>
